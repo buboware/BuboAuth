@@ -1,0 +1,20 @@
+/*
+ * SPDX-License-Identifier: MIT
+ *
+ * Copyright (c) 2026 Hayston1001
+ */
+
+// The panel runs on the Java 17 gate in the platform entry points (the JDK
+// HttpServer itself needs no third-party HTTP stack).
+ext.javaFloor = 17
+
+dependencies {
+    implementation project(':core')
+}
+
+// The panel must work with the oldest Gson any supported host provides
+// (the proxies bundle 2.10.1 and Bukkit shades 2.10.1), not the newer version
+// core compiles against.
+configurations.named('testRuntimeClasspath') {
+    resolutionStrategy.force 'com.google.code.gson:gson:2.10.1'
+}

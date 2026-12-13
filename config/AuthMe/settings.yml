@@ -1,0 +1,16 @@
+# Merge these settings into plugins/AuthMe/config.yml (optional - BuboAuth AuthMe 6.0 takeover handles enablePremium automatically).
+DataSource:
+  backend: SQLITE
+settings:
+  sessions:
+    enabled: false
+  restrictions:
+    allowMovement: false
+    allowChat: false
+    kickOnWrongPassword: true
+  registration:
+    enabled: true
+    force: true
+    type: PASSWORD
+    secondArg: CONFIRMATION
+  enablePremium: true

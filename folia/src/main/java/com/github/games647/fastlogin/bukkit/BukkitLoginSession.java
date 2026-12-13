@@ -1,0 +1,147 @@
+/*
+ * SPDX-License-Identifier: MIT
+ *
+ * Copyright (c) 2026 games647 and contributors
+ * Copyright (c) 2026 Hayston1001
+ */
+package com.github.games647.fastlogin.bukkit;
+
+import com.github.games647.craftapi.model.skin.SkinProperty;
+import com.github.games647.fastlogin.bukkit.listener.protocollib.packet.ClientPublicKey;
+import com.github.games647.fastlogin.core.shared.LoginSession;
+import com.github.games647.fastlogin.core.storage.StoredProfile;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/**
+ * Represents a client connecting to the server.
+ * <p>
+ * This session is invalid if the player disconnects or the login was successful
+ */
+public class BukkitLoginSession extends LoginSession {
+
+    private static final byte[] EMPTY_ARRAY = {};
+
+    private final byte[] verifyToken;
+
+    private final ClientPublicKey clientPublicKey;
+
+    private boolean verified;
+    private SkinProperty skinProperty;
+    private UUID connectionUuid;
+
+    // one-shot guard for the encryption verification — a malicious
+    // client can send duplicate ENCRYPTION_BEGIN packets; without this guard
+    // each duplicate schedules another VerifyResponseTask that double-enables
+    // encryption and double-injects the fake START
+    private final AtomicBoolean verificationStarted = new AtomicBoolean();
+    public BukkitLoginSession(String username, byte[] verifyToken, ClientPublicKey publicKey, boolean registered,
+                              StoredProfile profile) {
+        super(username, registered, profile);
+
+        this.clientPublicKey = publicKey;
+        this.verifyToken = verifyToken.clone();
+    }
+
+    //available for BungeeCord
+    public BukkitLoginSession(String username, boolean registered) {
+        this(username, EMPTY_ARRAY, null, registered, null);
+    }
+
+    //cracked player
+    public BukkitLoginSession(String username, StoredProfile profile) {
+        this(username, EMPTY_ARRAY, null, false, profile);
+    }
+
+    //ProtocolSupport
+    public BukkitLoginSession(String username, boolean registered, StoredProfile profile) {
+        this(username, EMPTY_ARRAY, null, registered, profile);
+    }
+
+    /**
+     * Gets the verify-token the server sent to the client.
+     * <p>
+     * Empty if it's a BungeeCord connection
+     *
+     * @return verify token from the server
+     */
+    public synchronized byte[] getVerifyToken() {
+        return verifyToken.clone();
+    }
+
+    @Nullable
+    public ClientPublicKey getClientPublicKey() {
+        return clientPublicKey;
+    }
+
+    /**
+     * Atomically claim the (single) encryption verification for this session.
+     *
+     * @return true if the caller may proceed with verification, false if a
+     *         verification was already started for this session
+     */
+    public boolean startVerification() {
+        return verificationStarted.compareAndSet(false, true);
+    }
+
+    /**
+     * @return premium skin if available
+     */
+    public synchronized Optional<SkinProperty> getSkin() {
+        return Optional.ofNullable(skinProperty);
+    }
+
+    /**
+     * The UUID this login connection carries, as reported by the pre-login event.
+     * <p>
+     * The login-session cache is keyed by address including the port, which the
+     * pre-login event does not expose. This UUID is the identifier that survives
+     * from the handshake/verification stage to the pre-login stage, so skins are
+     * matched by it instead of by player name alone.
+     *
+     * @return the connection UUID, or null while it is not known yet
+     */
+    @Nullable
+    public synchronized UUID getConnectionUuid() {
+        return connectionUuid;
+    }
+
+    /**
+     * Records the UUID this login connection carries.
+     *
+     * @param connectionUuid the UUID {@code AsyncPlayerPreLoginEvent#getUniqueId()}
+     *                       reports for this connection, or null when unknown
+     */
+    public synchronized void setConnectionUuid(@Nullable UUID connectionUuid) {
+        this.connectionUuid = connectionUuid;
+    }
+
+    /**
+     * Sets the premium skin property which was retrieved by the session server
+     * @param skinProperty premium skin
+     */
+    public synchronized void setSkinProperty(SkinProperty skinProperty) {
+        this.skinProperty = skinProperty;
+    }
+
+    /**
+     * Sets whether the player has a premium (paid account) account and valid session
+     *
+     * @param verified whether the player has valid session
+     */
+    public synchronized void setVerifiedPremium(boolean verified) {
+        this.verified = verified;
+    }
+
+    /**
+     * Get whether the player has a premium (paid account) account and valid session
+     *
+     * @return whether the player has a valid session
+     */
+    public synchronized boolean isVerifiedPremium() {
+        return verified;
+    }
+}

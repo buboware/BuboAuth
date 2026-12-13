@@ -1,0 +1,1 @@
+{"id":"buboauth","name":"BuboAuth","version":"${projectVersion}-${commitHash}","description":"Lossless mixed-mode Minecraft authentication for premium, offline, and Bedrock players","authors":["BuboWare","Hayston","games647"],"dependencies":[],"main":"com.github.games647.fastlogin.velocity.FastLoginVelocity"}

@@ -1,0 +1,2 @@
+# Gradle runs on JDK 25 (Fabric/Loom); classic modules use the 21 toolchain.
+25

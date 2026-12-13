@@ -1,0 +1,19 @@
+# project data for BungeeCord
+# This file will be prioritised over plugin.yml which can be also used for Bungee
+# This make it easy to combine BungeeCord and Bukkit support in one plugin
+name: BuboAuth
+# Gradle expands the build version and commit hash.
+main: com.github.games647.fastlogin.bungee.FastLoginBungee
+
+version: ${projectVersion}-${commitHash}
+author: BuboWare, Hayston, games647
+
+softDepends:
+    # BungeeCord auth plugins
+    - BungeeAuth
+    # Bedrock Player Bridge
+    - Geyser-BungeeCord
+    - floodgate
+
+description: |
+    Lossless mixed-mode Minecraft authentication for premium, offline, and Bedrock players

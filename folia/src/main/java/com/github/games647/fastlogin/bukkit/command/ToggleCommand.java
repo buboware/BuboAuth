@@ -1,0 +1,88 @@
+/*
+ * SPDX-License-Identifier: MIT
+ *
+ * Copyright (c) 2026 games647 and contributors
+ * Copyright (c) 2026 Hayston1001
+ */
+package com.github.games647.fastlogin.bukkit.command;
+
+import com.github.games647.fastlogin.bukkit.FastLoginBukkit;
+import com.github.games647.fastlogin.core.message.ChangePremiumMessage;
+import com.github.games647.fastlogin.core.message.ChannelMessage;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.messaging.PluginMessageRecipient;
+
+import java.util.Optional;
+
+public abstract class ToggleCommand implements CommandExecutor {
+
+    protected final FastLoginBukkit plugin;
+
+    public ToggleCommand(FastLoginBukkit plugin) {
+        this.plugin = plugin;
+    }
+
+    protected boolean hasNode(CommandSender sender, String prefix, String legacyPrefix, String node) {
+        return sender.hasPermission(prefix + node) || sender.hasPermission(legacyPrefix + node);
+    }
+
+    protected boolean hasOtherPermission(CommandSender sender, String basePermission) {
+        String legacy = basePermission.replaceFirst("^buboauth\\.", "fastloginplus.");
+        if (sender.hasPermission(basePermission + ".other") || sender.hasPermission(legacy + ".other")) {
+            return true;
+        }
+
+        plugin.getCore().sendLocaleMessage("no-permission", sender);
+        return false;
+    }
+
+    protected boolean forwardBungeeCommand(CommandSender sender, String target, boolean activate) {
+        if (plugin.getBungeeManager().isEnabled()) {
+            sendBungeeActivateMessage(sender, target, activate);
+            plugin.getCore().sendLocaleMessage("wait-on-proxy", sender);
+            return true;
+        }
+
+        return false;
+    }
+
+    protected boolean isConsole(CommandSender sender) {
+        if (sender instanceof Player) {
+            return false;
+        }
+
+        //console or command block
+        sender.sendMessage(plugin.getCore().getMessage("no-console"));
+        return true;
+    }
+
+    protected void sendBungeeActivateMessage(CommandSender invoker, String target, boolean activate) {
+        if (plugin.getCore().isDebug()) {
+            plugin.getLog().info("Forwarding toggle message to proxy: target={} activate={} invoker={}",
+                    target, activate, invoker.getName());
+        }
+        if (invoker instanceof PluginMessageRecipient) {
+            ChannelMessage message = new ChangePremiumMessage(target, activate, true);
+            plugin.getBungeeManager().sendPluginMessage((PluginMessageRecipient) invoker, message);
+        } else {
+            Optional<? extends Player> optPlayer = plugin.getServer().getOnlinePlayers().stream().findFirst();
+            if (!optPlayer.isPresent()) {
+                plugin.getLog().info("No player online to relay message — "
+                    + "queuing pending toggle for {}", target);
+                if (plugin.getPendingRelayStore().queueToggle(target, activate)) {
+                    // schedule a retry only for a newly queued entry — an entry
+                    // already waiting has a live retry task, which picks up the
+                    // latest queued value at send time
+                    plugin.scheduleToggleRelay(target);
+                }
+                return;
+            }
+
+            Player sender = optPlayer.get();
+            ChannelMessage message = new ChangePremiumMessage(target, activate, false);
+            plugin.getBungeeManager().sendPluginMessage(sender, message);
+        }
+    }
+}

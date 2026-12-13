@@ -1,0 +1,18 @@
+name: Feature Request
+description: Suggest a new lossless authentication or compatibility feature for BuboAuth
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Server Scenario
+      description: Describe the mixed-mode server pain point you want BuboAuth to solve.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+    validations:
+      required: true

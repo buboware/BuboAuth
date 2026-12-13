@@ -1,0 +1,71 @@
+/*
+ * SPDX-License-Identifier: MIT
+ *
+ * Copyright (c) 2026 games647 and contributors
+ * Copyright (c) 2026 Hayston1001
+ */
+
+apply from: rootProject.file('gradle/bedrock.gradle')
+
+// One source for provider selection and account integrations. Host scheduling
+// remains in each module and each jar is compiled against its own server API.
+def backendSources = rootProject.file('bukkit/src/backend/java')
+sourceSets.main.java.srcDir backendSources
+sourceSets.test.java.srcDir rootProject.file('bukkit/src/backendTest/java')
+tasks.named('checkstyleMain') { source backendSources }
+
+// bukkit and folia both shade Guava and Gson (relocated below), and both take their
+// version from the server API they run on, not from what craftapi declares for its own
+// tests. Without this pin Gradle resolves craftapi's newer versions instead: the server
+// API is compileOnly and so does not take part in resolving the packaged classpath.
+configurations.matching {
+    it.name in ['compileClasspath', 'runtimeClasspath', 'testCompileClasspath', 'testRuntimeClasspath']
+}.configureEach {
+    // Pinned in a gradle/*.gradle file on purpose - Dependabot cannot rewrite it (see
+    // gradle/proxy-baseline.gradle).
+    resolutionStrategy.force 'com.google.code.gson:gson:2.10.1', 'com.google.guava:guava:32.1.2-jre'
+}
+
+dependencies {
+    compileOnly(libs.datafixerupper) { transitive = false }
+    compileOnly(libs.protocol.lib) { transitive = false }
+    compileOnly project(':protocolsupport-api')
+    compileOnly libs.netty.handler
+    compileOnly(libs.placeholder.api) { transitive = false }
+    compileOnly(libs.authme) { transitive = false }
+    compileOnly(libs.login.security) { transitive = false }
+    compileOnly(libs.logit) { transitive = false }
+    compileOnly(libs.xauth) { transitive = false }
+    compileOnly(libs.passky) { transitive = false }
+    compileOnly(libs.skins.restorer) { transitive = false }
+    compileOnly files('lib/CrazyCore v10.7.7.jar', 'lib/CrazyLogin v7.23.2.jar',
+        'lib/UltraAuth v2.1.2.jar')
+    testImplementation libs.bouncy.castle
+}
+
+configurations.testImplementation.extendsFrom(configurations.compileOnly)
+
+tasks.named('shadowJar') {
+    // Shadow rewrites multi-release entry paths during relocation. Preserve
+    // core's Java 21 scheduler and the relocated SnakeYAML Java 9 branch.
+    filesMatching('META-INF/services/**') { duplicatesStrategy = DuplicatesStrategy.INCLUDE }
+    relocate 'org.yaml.snakeyaml', 'fastlogin.yaml'
+    relocate 'com.zaxxer.hikari', 'fastlogin.hikari'
+    relocate 'org.slf4j', 'fastlogin.slf4j'
+    relocate 'net.md_5.bungee.config', 'fastlogin.config'
+    relocate 'com.google.gson', 'fastlogin.gson'
+    relocate('com.google.common', 'fastlogin.guava') {
+        exclude 'com.google.common.collect.Multimap'
+    }
+    mergeServiceFiles()
+    // Shrink the jar like the Maven build did (`minimizeJar=true`): only classes
+    // reachable from ours are kept. Gson, Guava and SnakeYAML are minimized too - not
+    // exempting them is what keeps these jars at the size of the 0.7.0 releases. SLF4J
+    // must stay exempt: its provider is named only in META-INF/services, which the
+    // minimizer cannot see, and losing that class makes SLF4J silently fall back to a
+    // no-op logger instead of failing.
+    minimize {
+        exclude(dependency('org.slf4j:.*:.*'))
+    }
+    exclude '**/module-info.class'
+}

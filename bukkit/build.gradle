@@ -1,0 +1,36 @@
+/*
+ * SPDX-License-Identifier: MIT
+ *
+ * Copyright (c) 2026 games647 and contributors
+ * Copyright (c) 2026 Hayston1001
+ */
+
+plugins { id 'com.gradleup.shadow' }
+// Lowest JRE that can load this artifact - keep in sync with the module table in CONTRIBUTING.md.
+ext.javaFloor = 8
+apply from: rootProject.file('gradle/platform-common.gradle')
+
+// The panel is loaded only after the Java 17 gate in FastLoginBukkit. Keep its
+// dependencies separate from Bukkit's Java 8 runtime classpath and floor check.
+configurations { webRuntime }
+
+dependencies {
+    implementation project(':shared')
+    implementation project(':core')
+    compileOnly project(':web')
+    webRuntime(project(':web')) {
+        // core is already present on runtimeClasspath at the versions pinned above.
+        exclude group: rootProject.group.toString(), module: 'core'
+    }
+    compileOnly(libs.paper.api) {
+        exclude group: 'org.slf4j', module: 'slf4j-api'
+        exclude group: 'com.google.guava'
+        exclude group: 'com.google.code.gson'
+        exclude group: 'io.netty'
+    }
+}
+
+tasks.named('shadowJar') {
+    configurations = [project.configurations.runtimeClasspath, project.configurations.webRuntime]
+    relocate 'io.papermc.lib', 'fastlogin.paperlib'
+}

@@ -1,0 +1,22 @@
+/*
+ * SPDX-License-Identifier: MIT
+ *
+ * Copyright (c) 2026 games647 and contributors
+ * Copyright (c) 2026 Hayston1001
+ */
+
+plugins { id 'com.gradleup.shadow' }
+// Lowest JRE that can load this artifact: folia-api 1.21.x is Java 21 bytecode.
+ext.javaFloor = 21
+apply from: rootProject.file('gradle/platform-common.gradle')
+
+dependencies {
+    implementation project(':shared')
+    implementation project(':core')
+    compileOnly(libs.folia.api) {
+        exclude group: 'org.slf4j', module: 'slf4j-api'
+        exclude group: 'com.google.guava'
+        exclude group: 'com.google.code.gson'
+        exclude group: 'io.netty'
+    }
+}

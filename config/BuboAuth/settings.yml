@@ -1,0 +1,17 @@
+# Merge these settings into plugins/BuboAuth/config.yml (enabled by default in BuboAuth 1.5.0).
+language: zh
+check-update: true
+autoRegister: true
+autoLogin: true
+premiumUuid: true
+nameChangeCheck: true
+secondAttemptCracked: true
+offline-whitelist: false
+auto-register-unknown: true
+useProxyAgnosticResolver: true
+lossless:
+  migrate-playerdata: true
+  keep-backup: true
+  startup-doctor: true
+autoLoginFloodgate: false
+autoRegisterFloodgate: false

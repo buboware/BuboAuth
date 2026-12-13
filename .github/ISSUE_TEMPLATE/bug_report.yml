@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in BuboAuth
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please attach the output of `/buboauth doctor` (run in console) to speed up diagnosis.
+  - type: input
+    id: platform
+    attributes:
+      label: Server Platform & Version
+      placeholder: "e.g., Paper 1.21.4 / Velocity 3.3.0 / Folia 1.21.4"
+    validations:
+      required: true
+  - type: input
+    id: buboauth-version
+    attributes:
+      label: BuboAuth Version
+      placeholder: "e.g., 1.5.0"
+    validations:
+      required: true
+  - type: input
+    id: auth-plugin
+    attributes:
+      label: Auth Plugin & Version
+      placeholder: "e.g., AuthMeReloaded 6.0.1"
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of /buboauth doctor
+      render: text
+  - type: textarea
+    id: description
+    attributes:
+      label: Steps to Reproduce & Expected vs Actual Behavior
+    validations:
+      required: true

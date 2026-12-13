@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: MIT
+#
+# Copyright (c) 2026 games647 and contributors
+# Copyright (c) 2026 Hayston1001
+
+# project data for Folia in order to register our plugin with all it's components
+# Gradle expands the build version, commit hash and permission prefix.
+name: BuboAuth
+provides: [FastLoginPlus]
+version: ${projectVersion}-${commitHash}
+main: com.github.games647.fastlogin.bukkit.FastLoginBukkit
+folia-supported: 'true'
+
+# meta data for plugin managers
+authors: [BuboWare, Hayston, games647]
+description: |
+    Lossless mixed-mode Minecraft authentication for premium, offline, and Bedrock players
+website: 'https://github.com/BuboWare/BuboAuth'
+dev-url: 'https://github.com/BuboWare/BuboAuth'
+
+# This plugin doesn't have to be transformed for compatibility with Minecraft >= 1.13
+api-version: '1.13'
+
+softdepend:
+    # We depend on either ProtocolLib or ProtocolSupport
+    - ProtocolSupport
+    - ProtocolLib
+    # Premium variable
+    - PlaceholderAPI
+    # Bedrock Player Bridge
+    - Geyser-Spigot
+    - floodgate
+    # Auth plugins
+    - AuthMe
+    - CrazyLogin
+    - LoginSecurity
+    - LogIt
+    - UltraAuth
+    - xAuth
+    - Passky
+    - UserLogin
+    - MyLogin
+    # Skin plugins
+    - SkinsRestorer
+
+commands:
+    buboauth:
+        description: 'BuboAuth mixed-mode auth and lossless entry commands'
+        aliases: [ba, flp]
+        usage: '/<command> premium|cracked|delete|doctor|status [player]'
+
+permissions:
+    ${permissionPrefix}.command.premium:
+        description: 'Label themselves as premium'
+        default: true
+
+    ${permissionPrefix}.command.premium.other:
+        description: 'Label others as premium'
+        children:
+            ${permissionPrefix}.command.premium: true
+
+    ${permissionPrefix}.command.cracked:
+        description: 'Label themselves as cracked'
+        default: op
+
+    ${permissionPrefix}.command.cracked.other:
+        description: 'Label others as cracked'
+        children:
+            ${permissionPrefix}.command.cracked: true
+
+    ${permissionPrefix}.command.delete:
+        description: 'Delete a player record from the BuboAuth database'
+        default: op
+
+    ${permissionPrefix}.command.doctor:
+        description: 'Run BuboAuth lossless environment diagnostics'
+        default: op
+
+    ${permissionPrefix}.command.status:
+        description: 'View BuboAuth runtime and migration status'
+        default: op

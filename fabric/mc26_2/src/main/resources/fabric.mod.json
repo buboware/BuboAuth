@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "fastloginplus_fabric",
+  "version": "${projectVersion}",
+  "name": "BuboAuth Fabric",
+  "description": "BuboAuth Velocity identity forwarding and EasyAuth bridge for Minecraft 26.2",
+  "authors": ["BuboWare", "Hayston1001", "games647"],
+  "contact": {
+    "homepage": "https://github.com/BuboWare/BuboAuth",
+    "sources": "https://github.com/BuboWare/BuboAuth"
+  },
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["com.github.hayston1001.fastloginplus.fabric.FastLoginFabric"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "fabric-api": "*",
+    "fabricproxy-lite": "*",
+    "easyauth": ">=3.4.0 <3.5.0"
+  },
+  "breaks": {
+    "fabricproxy": "*"
+  }
+}

@@ -1,0 +1,64 @@
+# Eclipse
+.classpath
+.project
+.settings/
+
+# NetBeans
+nbproject/
+nb-configuration.xml
+
+# IntelliJ IDEA
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VSCode
+.vscode/
+
+# Legacy build output left by earlier checkouts
+target/
+.flattened-pom.xml
+pom.xml.versionsBackup
+
+# Gradle
+.gradle
+
+# Gradle GUI config
+gradle-app.setting
+
+# Build artifacts
+build/
+fabric/**/run/
+fabric/**/logs/
+bin/
+dist/
+manifest.mf
+*.log
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Vim
+.*.sw[a-p]
+
+# JVM crash logs
+hs_err_pid*
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Python bytecode caches
+__pycache__/
+*.py[cod]
+
+# VSCode Factorypath
+.factorypath
+
+# Local library jars (provided by user, not distributed)
+!bukkit/lib/*.jar
+!bungee/lib/*.jar
+!folia/lib/*.jar

@@ -1,0 +1,144 @@
+/*
+ * SPDX-License-Identifier: MIT
+ *
+ * Copyright (c) 2026 games647 and contributors
+ * Copyright (c) 2026 Hayston1001
+ */
+package com.github.games647.fastlogin.core;
+
+import com.github.games647.fastlogin.core.antibot.RateLimiter;
+import com.github.games647.fastlogin.core.antibot.TickingRateLimiter;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.time.Duration;
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class TickingRateLimiterTest {
+
+    /**
+     * Always expired
+     */
+    @ParameterizedTest
+    @ValueSource(longs = {5_000_000L, -5_000_000L})
+    void allowExpire(long initial) {
+        int size = 3;
+
+        FakeTicker ticker = new FakeTicker(initial);
+
+        // run twice the size to fill it first and then test it
+        RateLimiter rateLimiter = new TickingRateLimiter(ticker, size, 0);
+        for (int i = 0; i < size; i++) {
+            assertTrue(rateLimiter.tryAcquire(), "Filling up");
+        }
+
+        for (int i = 0; i < size; i++) {
+            ticker.add(Duration.ofSeconds(1));
+            assertTrue(rateLimiter.tryAcquire(), "Should be expired");
+        }
+    }
+
+    /**
+     * Too many requests
+     */
+    @ParameterizedTest
+    @ValueSource(longs = {5_000_000L, -5_000_000L})
+    void shouldBlock(long initial) {
+        int size = 3;
+
+        FakeTicker ticker = new FakeTicker(initial);
+
+        // fill the size
+        RateLimiter rateLimiter = new TickingRateLimiter(ticker, size, TimeUnit.SECONDS.toMillis(30));
+        for (int i = 0; i < size; i++) {
+            assertTrue(rateLimiter.tryAcquire(), "Filling up");
+        }
+
+        assertFalse(rateLimiter.tryAcquire(), "Should be full and no entry should be expired");
+    }
+
+    /**
+     * Blocked attempts shouldn't replace existing ones.
+     */
+    @ParameterizedTest
+    @ValueSource(longs = {5_000_000L, -5_000_000L})
+    void blockedNotAdded(long initial) {
+        FakeTicker ticker = new FakeTicker(initial);
+
+        // fill the size - 100ms should be reasonable high
+        RateLimiter rateLimiter = new TickingRateLimiter(ticker, 1, 100);
+        assertTrue(rateLimiter.tryAcquire(), "Filling up");
+
+        ticker.add(Duration.ofMillis(50));
+
+        // still is full - should fail
+        assertFalse(rateLimiter.tryAcquire(), "Expired too early");
+
+        // wait the remaining time and add a threshold, because
+        ticker.add(Duration.ofMillis(50));
+        assertTrue(rateLimiter.tryAcquire(), "Request not released");
+    }
+
+    /**
+     * Clock jumping back should not throw — should allow instead.
+     */
+    @ParameterizedTest
+    @ValueSource(longs = {5_000_000L, -5_000_000L})
+    void clockJumpBackShouldNotThrow(long initial) {
+        FakeTicker ticker = new FakeTicker(initial);
+        RateLimiter rateLimiter = new TickingRateLimiter(ticker, 10, 60_000);
+
+        assertTrue(rateLimiter.tryAcquire(), "First request should pass");
+
+        // simulate clock jumping back by a small amount
+        ticker.add(Duration.ofMillis(-100));
+
+        // should NOT throw IllegalStateException, should allow
+        assertTrue(rateLimiter.tryAcquire(), "Clock jump back should be tolerated");
+    }
+
+    /**
+     * All expired records should be popped, not just the first one.
+     */
+    @Test
+    void multipleExpiredRecordsShouldAllBePopped() {
+        FakeTicker ticker = new FakeTicker(0);
+        // expireTime = 1 minute (60_000ms), limit = 100
+        RateLimiter rateLimiter = new TickingRateLimiter(ticker, 100, 60_000);
+
+        // Fill requests across multiple 1-minute buckets
+        for (int i = 0; i < 30; i++) {
+            assertTrue(rateLimiter.tryAcquire(), "Request " + i + " should pass");
+            ticker.add(Duration.ofMillis(2000)); // 2 seconds apart
+        }
+
+        // Now jump far forward so ALL records are expired
+        ticker.add(Duration.ofMinutes(10));
+
+        // Should allow a new request — all old records expired
+        assertTrue(rateLimiter.tryAcquire(), "All expired records should be cleaned");
+    }
+
+    /**
+     * expireTime should control bucket grouping in compareTo, not hardcoded 1 minute.
+     */
+    @Test
+    void expireTimeShouldControlBucketSize() {
+        FakeTicker ticker = new FakeTicker(0);
+        // expireTime = 30 seconds
+        RateLimiter rateLimiter = new TickingRateLimiter(ticker, 5, 30_000);
+
+        // Requests within 30s should be in the same bucket
+        assertTrue(rateLimiter.tryAcquire());
+        ticker.add(Duration.ofSeconds(10));
+        assertTrue(rateLimiter.tryAcquire());
+
+        // After 30s, a new bucket should start
+        ticker.add(Duration.ofSeconds(25)); // total 35s
+        assertTrue(rateLimiter.tryAcquire());
+    }
+}

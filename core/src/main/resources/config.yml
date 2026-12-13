@@ -1,0 +1,266 @@
+# SPDX-License-Identifier: MIT
+#
+# Copyright (c) 2026 games647 and contributors
+# Copyright (c) 2026 Hayston1001
+
+# Project: https://github.com/BuboWare/BuboAuth
+
+# ========================================
+# BuboAuth Configuration (Bukkit / Folia)
+# ========================================
+# Settings may not apply in every scenario. We use TAGS to indicate such exceptions:
+#   [ignored behind proxy] - NO effect behind a proxy, so CONFIGURE IT ON PROXY instead.
+#   [only paper if behind proxy] - IF behind a proxy, it only takes effect on Paper/Folia;
+#                                - IF NO proxy, it takes effect on ALL platforms.
+
+# ========================================
+# Language
+# ========================================
+# Language file to use. Built-in options: "en"(English), "zh"(中文)
+# You can also use a custom value, e.g. "ja" -> loads messages_ja.yml
+# Missing keys will be auto-filled on startup.
+language: en
+
+# ========================================
+# Update Check
+# ========================================
+# Check for new versions on GitHub. Logs to console; notifies OPs on login
+check-update: true
+# Check interval in hours
+update-check-interval: 24
+
+# ========================================
+# Anti-bot [ignored behind proxy]
+# ========================================
+# Reject connections that exceed these limits. Use a firewall for stronger
+# protection.
+anti-bot:
+  enabled: true
+  # Total connections allowed in the time window
+  connections: 600
+  # Minutes before entries expire
+  expire: 10
+
+  # --- Per-IP rate limiting ---
+  # Max connections per IP in the long window
+  per-ip-connections: 20
+  # Long window duration (minutes)
+  per-ip-expire: 5
+
+  # --- Burst detection ---
+  # Max connections per IP in the burst window
+  burst-limit: 10
+  # Burst window duration (seconds)
+  burst-window: 10
+
+  # --- Temporary ban ---
+  # Ban duration when per-IP limit is exceeded (minutes)
+  ban-duration: 5
+
+  # --- Trusted IPs ---
+  # IPs that bypass all anti-bot checks
+  # trusted-ips:
+  #   - '127.0.0.1'
+  trusted-ips:
+
+# ========================================
+# Premium Detection
+# ========================================
+# [ignored behind proxy]
+# Route new premium names to verification. Account creation still
+# depends on login policy and account ownership; other checks may also verify.
+autoRegister: true
+
+# [ignored behind proxy]
+# Allow auto-login for verified premium players. Behind a proxy the backend
+# enforces the proxy's policy; older proxies that declare no policy fall back
+# to this value.
+autoLogin: true
+
+# [ignored behind proxy]
+# Use the verified premium UUID instead of the offline UUID.
+# This does not enable verification or migrate player data.
+premiumUuid: true
+
+# [ignored behind proxy]
+# Look up new names and reconcile FLP records by UUID after a name
+# change. This does not migrate player data.
+nameChangeCheck: true
+
+# [ignored behind proxy]
+# Remember eligible failed premium verification attempts for an
+# offline retry so offline players with unclaimed Mojang names can join cleanly.
+# Confirmed premium accounts are never downgraded.
+secondAttemptCracked: true
+
+# ========================================
+# Lossless Mixed-Mode Entry (BuboAuth)
+# ========================================
+lossless:
+  # Automatically migrate vanilla playerdata, advancements, and stats from offline UUID
+  # to verified Mojang UUID when an existing offline player upgrades to premium.
+  # Never overwrites existing target save files.
+  migrate-playerdata: true
+  # Keep a .bak copy of original offline save files before migrating.
+  keep-backup: true
+  # Run startup environment diagnostics and print fix recommendations on server start.
+  startup-doctor: true
+
+# ========================================
+# Offline Whitelist
+# ========================================
+# [ignored behind proxy]
+# Deny offline Java names unknown to BuboAuth. This controls admission,
+# not password or premium authentication. Manage the list with /buboauth cracked
+# and /buboauth delete.
+offline-whitelist: false
+
+# ========================================
+# Skin
+# ========================================
+# [ignored behind proxy]
+# Forward premium skins. SkinsRestorer custom skins take priority.
+forwardSkin: true
+
+# ========================================
+# Command Behavior
+# ========================================
+# [ignored behind proxy]
+# Ask for confirmation before /buboauth premium takes effect.
+premium-warning: true
+
+# Kick the player after a toggle so they reconnect manually. Behind a proxy,
+# this also controls the kick after relaying a queued toggle; the proxy has
+# its own kick-toggle for toggles it handles directly.
+kick-toggle: true
+
+# ========================================
+# Advanced
+# ========================================
+# Enable verbose logging for troubleshooting.
+debug: false
+
+# [ignored behind proxy]
+# Automatically create a missing auth-plugin account for a verified
+# premium player. If false, they use the normal registration flow. This never
+# creates accounts for unverified offline players. Behind a proxy the backend
+# enforces the proxy's policy; older proxies that declare no policy fall back
+# to this value.
+auto-register-unknown: true
+
+# Respect AuthMe's per-IP registration limit. Other auth hooks do not
+# currently implement this check.
+respectIpLimit: false
+
+# [ignored behind proxy]
+# Omit the IP from Mojang session verification. Useful with DNAT or
+# transparent reverse proxies when the server sees a different client IP.
+useProxyAgnosticResolver: true
+
+# [ignored behind proxy]
+# Total attempts for Mojang name lookups and session verification.
+mojang-retry-count: 3
+# Retry delay in milliseconds, doubled per retry and capped at 10s.
+mojang-retry-delay: 500
+
+# [ignored behind proxy]
+# Verify client public key signatures (1.19+, ProtocolLib).
+verifyClientKeys: false
+
+# [only paper if behind proxy]
+# Rotate local IPs for Mojang API requests.
+# ip-addresses:
+#   - 192-168-0-2
+ip-addresses:
+
+# [only paper if behind proxy]
+# Direct name lookups per 10 minutes per IP.
+# Range: 0..600. Values are clamped; 0 disables direct requests and requires
+# at least one HTTP proxy below, otherwise the limit resets to 600.
+mojang-request-limit: 600
+
+# ========================================
+# Floodgate / Bedrock
+# ========================================
+# [ignored behind proxy]
+# Floodgate auto-login policy: false / true / linked / no-conflict.
+autoLoginFloodgate: false
+
+# [ignored behind proxy]
+# Allow Bedrock names that conflict with Java premium names.
+allowFloodgateNameConflict: false
+
+# [ignored behind proxy]
+# Auto-register Floodgate players. Requires autoLoginFloodgate.
+autoRegisterFloodgate: false
+
+# ========================================
+# Database [ignored behind proxy]
+# ========================================
+# FLP list database. The backend auth plugin still maintains its own local
+# accounts.
+# Database driver: 'sqlite' (default) or 'mysql'
+driver: 'sqlite'
+
+# Database name or file path
+# For SQLite: file path (e.g. database: '{pluginDir}/BuboAuth.db')
+# For MySQL: database name (e.g. database: 'buboauth')
+database: '{pluginDir}/BuboAuth.db'
+
+# MySQL connection settings (only used when driver: 'mysql')
+host: '127.0.0.1'
+port: 3306
+username: 'myUser'
+password: 'myPassword'
+
+# --- Connection pool settings (seconds) ---
+# timeout: how long an operation waits to obtain a connection from the pool
+# before failing (HikariCP connectionTimeout)
+timeout: 30
+# lifetime: connection lifetime in seconds. Keep it below MySQL wait_timeout.
+# Values below 300 are clamped to 300; 0 disables expiry.
+lifetime: 1800
+
+# SSL for MySQL (only used when driver: 'mysql')
+useSSL: false
+sslMode: Required
+allowPublicKeyRetrieval: false
+# Local path to MySQL server's RSA public key file (alternative to allowPublicKeyRetrieval)
+# Only needed if allowPublicKeyRetrieval is false and server uses caching_sha2_password
+ServerRSAPublicKeyFile:
+
+# ========================================
+# Proxies [only paper if behind proxy]
+# ========================================
+# HTTP proxies for Mojang API requests.
+# proxies:
+#   - 'xyz.com:1337'
+proxies:
+
+# ========================================
+# Web Management Panel
+# ========================================
+# [ignored behind proxy] Enable the panel on the proxy instead: in proxy
+# deployments the backend has no list database, so its panel would answer 503.
+# Embedded web UI for player management and anti-bot stats.
+# Requires Java 17+ on the host runtime (the panel is skipped on older JVMs).
+web:
+  # Standalone server only. In a proxy setup enable the panel on the proxy:
+  # a backend behind a proxy skips it even when this is true. A standalone
+  # panel lists only this server's online players. Requires Java 17+.
+  enabled: false
+  # Bind address: '::' = all interfaces (IPv4+IPv6), '0.0.0.0' = IPv4 only,
+  # '127.0.0.1' = local access only (default)
+  host: '127.0.0.1'
+  port: 8080
+  # Admin panel token (minimum 16 chars; auto-generated on first start if empty).
+  # It grants full panel access - rotate it from the panel (the new value is
+  # shown once), or clear this value and restart to generate a new one.
+  token: ''
+  # Default panel language. Built-in: "en" (English), "zh" (Chinese); a custom
+  # value loads webui_<lang>.json from the plugin folder. The per-browser
+  # language switch inside the panel overrides this default.
+  lang: 'en'
+  # Browser origins (besides the panel's own) allowed to call the panel API
+  # cross-origin. Leave empty - the panel is a same-origin single-admin UI.
+  corsAllowedOrigins: []
