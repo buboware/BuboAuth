@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.png" alt="BuboAuth 雕鸮吉祥物" width="84" height="84">
+
 # BuboAuth
 
 面向 Minecraft 的正版与离线玩家无损互通认证插件 —— 原生支持 **Paper**、**Folia**、**Velocity**、**BungeeCord** 与 **Fabric**。
@@ -10,7 +12,7 @@
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.13%20~%2026.2-14B8A6.svg?style=flat-square)](#支持平台)
 [![Java](https://img.shields.io/badge/Java-8%20~%2025-ed8b00.svg?style=flat-square)](#支持平台)
 
-[版本下载](https://github.com/buboware/BuboAuth/releases) · [实机预览](#预览) · [支持平台](#支持平台) · [快速部署](#快速部署) · [命令与权限](#命令与权限) · [系统架构](#系统架构) · [已知限制](#已知限制) · [English](README.md)
+[项目主页](https://buboware.github.io/BuboAuth/) · [SpigotMC](https://www.spigotmc.org/resources/buboauth.141430/) · [版本下载](https://github.com/buboware/BuboAuth/releases) · [实机预览](#预览) · [支持平台](#支持平台) · [快速部署](#快速部署) · [命令与权限](#命令与权限) · [系统架构](#系统架构) · [已知限制](#已知限制) · [English](README.md)
 
 </div>
 

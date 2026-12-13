@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/logo.png" alt="BuboAuth Eagle-Owl Mascot" width="84" height="84">
+
 # BuboAuth
 
 Lossless mixed-mode authentication for Minecraft — seamless entry for official (Mojang), offline, and Bedrock players across **Paper**, **Folia**, **Velocity**, **BungeeCord**, and **Fabric**.
@@ -10,7 +12,7 @@ Lossless mixed-mode authentication for Minecraft — seamless entry for official
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.13%20~%2026.2-14B8A6.svg?style=flat-square)](#platforms)
 [![Java](https://img.shields.io/badge/Java-8%20~%2025-ed8b00.svg?style=flat-square)](#platforms)
 
-[Releases](https://github.com/buboware/BuboAuth/releases) · [Preview](#preview) · [Platforms](#platforms) · [Quick Start](#quick-start) · [Commands](#commands) · [Architecture](#architecture) · [Limitations](#limitations) · [简体中文](README_zh.md)
+[Live Site](https://buboware.github.io/BuboAuth/) · [SpigotMC](https://www.spigotmc.org/resources/buboauth.141430/) · [Releases](https://github.com/buboware/BuboAuth/releases) · [Preview](#preview) · [Platforms](#platforms) · [Quick Start](#quick-start) · [Commands](#commands) · [Architecture](#architecture) · [Limitations](#limitations) · [简体中文](README_zh.md)
 
 </div>
 

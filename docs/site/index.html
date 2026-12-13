@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BuboAuth — Lossless Mixed-Mode Minecraft Authentication</title>
+  <link rel="icon" href="buboauth-logo.svg" type="image/svg+xml">
+  <link rel="icon" href="logo.png" sizes="512x512">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #111827;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --surface: #fafafa;
+      --dark: #0f172a;
+      --dark-fg: #f8fafc;
+      --accent: #059669;
+      --amber: #d97706;
+      --mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      color: var(--fg);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .brand img { width: 30px; height: 30px; border-radius: 7px; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--fg); }
+    .lang-btn {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      cursor: pointer;
+      color: var(--fg);
+    }
+    .lang-btn:hover { border-color: #a1a1aa; }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 36px;
+      text-align: center;
+    }
+    .hero-logo {
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 18px;
+      display: block;
+      filter: drop-shadow(0 8px 20px rgba(15, 23, 42, 0.12));
+    }
+    .hero h1 {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+    }
+    .hero p {
+      max-width: 680px;
+      margin: 0 auto 24px;
+      font-size: 16.5px;
+      color: var(--muted);
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 34px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .btn:hover { border-color: #71717a; }
+    .btn.primary {
+      background: var(--dark);
+      color: var(--dark-fg);
+      border-color: var(--dark);
+    }
+    .btn.primary:hover { background: #1e293b; }
+    .hero-preview {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+    }
+    .hero-preview img { width: 100%; display: block; }
+
+    /* Sections */
+    section { padding: 48px 0; border-top: 1px solid var(--border); }
+    h2 {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 10px;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 14.5px;
+      margin-bottom: 22px;
+      max-width: 720px;
+    }
+
+    /* Interactive Simulator */
+    .sim-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .sim-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      padding: 8px;
+      gap: 6px;
+    }
+    .sim-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .sim-tab.active {
+      background: var(--dark);
+      color: var(--dark-fg);
+    }
+    .sim-body {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 780px) { .sim-body { grid-template-columns: 1fr; } }
+    .sim-steps { display: flex; flex-direction: column; gap: 10px; }
+    .sim-step {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+    }
+    .sim-step strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .sim-step.warn strong { color: var(--amber); }
+    .sim-term {
+      background: var(--dark);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    /* Visual Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+    .vis-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .vis-card img { width: 100%; display: block; border-bottom: 1px solid var(--border); }
+    .vis-card .cap { padding: 12px 14px; font-size: 13px; color: var(--muted); }
+    .vis-card .cap strong { display: block; color: var(--fg); margin-bottom: 2px; font-size: 13.5px; }
+
+    /* Config Builder */
+    .code-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+    @media (max-width: 760px) { .code-grid { grid-template-columns: 1fr; } }
+    .code-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      background: var(--dark);
+      color: #e2e8f0;
+    }
+    .code-hdr {
+      background: #1e293b;
+      padding: 8px 13px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+    }
+    .code-pre {
+      padding: 13px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    /* Architecture */
+    .arch-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+    .arch-wrap img { width: 100%; display: block; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="buboauth-logo.svg" alt="BuboAuth mascot">
+        <span>BuboAuth</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#simulator" data-i18n="nav.sim">Simulator</a>
+        <a href="#preview" data-i18n="nav.preview">Showcase</a>
+        <a href="#quickstart" data-i18n="nav.setup">Quick Setup</a>
+        <a href="#architecture" data-i18n="nav.arch">Architecture</a>
+        <a href="https://github.com/buboware/BuboAuth" target="_blank" rel="noopener">GitHub</a>
+        <button class="lang-btn" id="lang-toggle" type="button">中文</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="border-top:none;">
+      <img class="hero-logo" src="buboauth-logo.svg" alt="BuboAuth Eagle-Owl Mascot">
+      <h1>BuboAuth</h1>
+      <p data-i18n="hero.desc">Lossless mixed-mode authentication for Minecraft — seamless entry for official (Mojang), offline, and Bedrock players across Paper, Folia, Velocity, BungeeCord, and Fabric.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/buboware/BuboAuth/releases/tag/v1.5.0" target="_blank" rel="noopener" data-i18n="cta.download">Download v1.5.0</a>
+        <a class="btn" href="https://www.spigotmc.org/resources/buboauth.141430/" target="_blank" rel="noopener">SpigotMC</a>
+        <a class="btn" href="https://github.com/buboware/BuboAuth" target="_blank" rel="noopener" data-i18n="cta.repo">Source on GitHub</a>
+      </div>
+      <div class="hero-preview">
+        <img src="preview-demo.gif" alt="BuboAuth Web Management Panel live demo">
+      </div>
+    </section>
+
+    <section id="simulator">
+      <h2 data-i18n="sim.title">Interactive Mixed-Mode Entry Simulator</h2>
+      <p class="lead" data-i18n="sim.lead">Pick a connection scenario to inspect how BuboAuth routes Mojang sessions, colliding offline usernames, locked password accounts, and offline-to-premium save upgrades.</p>
+      <div class="sim-box">
+        <div class="sim-tabs" role="tablist">
+          <button class="sim-tab active" data-case="premium" type="button" data-i18n="sim.tab.premium">Official Mojang</button>
+          <button class="sim-tab" data-case="collision" type="button" data-i18n="sim.tab.collision">Offline (Colliding Name)</button>
+          <button class="sim-tab" data-case="locked" type="button" data-i18n="sim.tab.locked">Existing Password Account</button>
+          <button class="sim-tab" data-case="upgrade" type="button" data-i18n="sim.tab.upgrade">Offline -> Premium Upgrade</button>
+        </div>
+        <div class="sim-body">
+          <div class="sim-steps" id="sim-steps"></div>
+          <div class="sim-term" id="sim-term"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="preview">
+      <h2 data-i18n="vis.title">Runtime &amp; Save Migration</h2>
+      <p class="lead" data-i18n="vis.lead">Every safeguard ships out of the box: atomic pre-login UUID save migration, startup environment checks, and a zero-dependency Web Dashboard on Java 17+.</p>
+      <div class="grid-2">
+        <div class="vis-card">
+          <img src="entry-flow.png" alt="Handshake routing diagram">
+          <div class="cap">
+            <strong data-i18n="vis.c1.t">Handshake Routing</strong>
+            <span data-i18n="vis.c1.d">Mojang clients skip passwords; colliding offline IDs fall back cleanly to AuthMe on reconnect.</span>
+          </div>
+        </div>
+        <div class="vis-card">
+          <img src="lossless-migration.png" alt="Atomic UUID save migration diagram">
+          <div class="cap">
+            <strong data-i18n="vis.c2.t">Atomic Pre-Login Save Migration</strong>
+            <span data-i18n="vis.c2.d">Moves playerdata, advancements, and stats before load while keeping .bak backups.</span>
+          </div>
+        </div>
+        <div class="vis-card">
+          <img src="doctor-console.png" alt="BuboAuth Doctor console output">
+          <div class="cap">
+            <strong data-i18n="vis.c3.t">Environment Doctor (/buboauth doctor)</strong>
+            <span data-i18n="vis.c3.d">Validates server.properties, ProtocolLib, AuthMe 6.0 takeover, and lossless policies at startup.</span>
+          </div>
+        </div>
+        <div class="vis-card">
+          <img src="web-panel.png" alt="BuboAuth Web Management Panel">
+          <div class="cap">
+            <strong data-i18n="vis.c4.t">Embedded Web Dashboard</strong>
+            <span data-i18n="vis.c4.d">Inspect live online mode types, search SQLite/MySQL records, and manage anti-bot IP bans.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <h2 data-i18n="setup.title">Quick Setup by Platform</h2>
+      <p class="lead" data-i18n="setup.lead">Select your server platform to inspect the required JAR artifact and minimal starter configuration.</p>
+      <div class="sim-tabs">
+        <button class="sim-tab active" data-plat="paper" type="button">Paper / Spigot</button>
+        <button class="sim-tab" data-plat="folia" type="button">Folia</button>
+        <button class="sim-tab" data-plat="velocity" type="button">Velocity</button>
+        <button class="sim-tab" data-plat="bungee" type="button">BungeeCord</button>
+        <button class="sim-tab" data-plat="fabric" type="button">Fabric 26.2</button>
+      </div>
+      <div class="code-grid">
+        <div class="code-card">
+          <div class="code-hdr"><span>Artifacts &amp; Dependencies</span><span>Install</span></div>
+          <div class="code-pre" id="plat-install"></div>
+        </div>
+        <div class="code-card">
+          <div class="code-hdr"><span>Configuration</span><span>Minimal Diff</span></div>
+          <div class="code-pre" id="plat-config"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2 data-i18n="arch.title">Architecture</h2>
+      <p class="lead" data-i18n="arch.lead">One shared core compiles cleanly down to Java 8 for classic Bukkit/Bungee servers while targeting Java 17/21/25 for Velocity, Folia, Web UI, and Fabric 26.2.</p>
+      <div class="arch-wrap">
+        <img src="architecture.png" alt="BuboAuth system architecture diagram">
+      </div>
+    </section>
+
+    <footer>
+      <span>BuboAuth v1.5.0 &middot; Developed by <strong>BuboWare</strong> &middot; MIT License</span>
+      <span>Built on FastLoginPlus (Hayston1001) &amp; FastLogin (games647)</span>
+    </footer>
+  </main>
+
+  <script>
+    const I18N = {
+      en: {
+        "nav.sim": "Simulator",
+        "nav.preview": "Showcase",
+        "nav.setup": "Quick Setup",
+        "nav.arch": "Architecture",
+        "hero.desc": "Lossless mixed-mode authentication for Minecraft — seamless entry for official (Mojang), offline, and Bedrock players across Paper, Folia, Velocity, BungeeCord, and Fabric.",
+        "cta.download": "Download v1.5.0",
+        "cta.repo": "Source on GitHub",
+        "sim.title": "Interactive Mixed-Mode Entry Simulator",
+        "sim.lead": "Pick a connection scenario to inspect how BuboAuth routes Mojang sessions, colliding offline usernames, locked password accounts, and offline-to-premium save upgrades.",
+        "sim.tab.premium": "Official Mojang",
+        "sim.tab.collision": "Offline (Colliding Name)",
+        "sim.tab.locked": "Existing Password Account",
+        "sim.tab.upgrade": "Offline -> Premium Upgrade",
+        "vis.title": "Runtime & Save Migration",
+        "vis.lead": "Every safeguard ships out of the box: atomic pre-login UUID save migration, startup environment checks, and a zero-dependency Web Dashboard on Java 17+.",
+        "vis.c1.t": "Handshake Routing",
+        "vis.c1.d": "Mojang clients skip passwords; colliding offline IDs fall back cleanly to AuthMe on reconnect.",
+        "vis.c2.t": "Atomic Pre-Login Save Migration",
+        "vis.c2.d": "Moves playerdata, advancements, and stats before load while keeping .bak backups.",
+        "vis.c3.t": "Environment Doctor (/buboauth doctor)",
+        "vis.c3.d": "Validates server.properties, ProtocolLib, AuthMe 6.0 takeover, and lossless policies at startup.",
+        "vis.c4.t": "Embedded Web Dashboard",
+        "vis.c4.d": "Inspect live online mode types, search SQLite/MySQL records, and manage anti-bot IP bans.",
+        "setup.title": "Quick Setup by Platform",
+        "setup.lead": "Select your server platform to inspect the required JAR artifact and minimal starter configuration.",
+        "arch.title": "Architecture",
+        "arch.lead": "One shared core compiles cleanly down to Java 8 for classic Bukkit/Bungee servers while targeting Java 17/21/25 for Velocity, Folia, Web UI, and Fabric 26.2."
+      },
+      zh: {
+        "nav.sim": "进服推演",
+        "nav.preview": "功能预览",
+        "nav.setup": "快速部署",
+        "nav.arch": "系统架构",
+        "hero.desc": "面向 Minecraft 的正版与离线玩家无损互通认证引擎 —— 原生支持 Paper、Folia、Velocity、BungeeCord 与 Fabric。",
+        "cta.download": "下载 v1.5.0",
+        "cta.repo": "GitHub 源码",
+        "sim.title": "混合登录流程交互模拟器",
+        "sim.lead": "点击下方四种真实进服场景，直观查看 BuboAuth 如何分流正版会话、冷门撞名离线玩家、已有密码保护账号与离线转正版存档迁移。",
+        "sim.tab.premium": "正版玩家进服",
+        "sim.tab.collision": "离线玩家撞名容错",
+        "sim.tab.locked": "已有密码防顶号锁定",
+        "sim.tab.upgrade": "离线转正版无损迁移",
+        "vis.title": "核心机制与运行时控制台",
+        "vis.lead": "内置进服前原子存档迁移、启动环境诊断与零外部依赖 Web 管理面板，所有防护策略开箱默认开启。",
+        "vis.c1.t": "混合握手分流",
+        "vis.c1.d": "正版客户端免密直进并保留皮肤；撞名离线玩家重连自动回退 AuthMe 注册。",
+        "vis.c2.t": "进服前原子存档迁移",
+        "vis.c2.d": "加载存档前自动迁移 playerdata、advancements 与 stats，保留 .bak 备份且绝不覆盖。",
+        "vis.c3.t": "开服环境自检 (/buboauth doctor)",
+        "vis.c3.d": "一键诊断 server.properties、ProtocolLib、AuthMe 6.0 接管与无损策略是否就绪。",
+        "vis.c4.t": "内置 Web 管理面板",
+        "vis.c4.d": "在浏览器查看在线玩家认证类型、检索玩家数据库、切正/离线并管理反机器人 IP 封禁。",
+        "setup.title": "分平台 5 分钟快速部署",
+        "setup.lead": "切换服务端平台，查看所需的 JAR 产物与最小化配置项。",
+        "arch.title": "系统架构",
+        "arch.lead": "同一套核心逻辑向下兼容 Java 8（Bukkit / BungeeCord），同时覆盖 Java 17/21/25（Velocity / Folia / Web 面板 / Fabric 26.2）。"
+      }
+    };
+
+    const CASES = {
+      premium: {
+        en: {
+          steps: [
+            ["STEP 1 // HANDSHAKE", "Client 'Alex_MC' joins; Mojang lookup confirms paid profile."],
+            ["STEP 2 // ENCRYPTION", "ProtocolLib / proxy runs Mojang encryption handshake before spawn."],
+            ["STEP 3 // PRE-CREATE", "Paper configuration phase pre-creates AuthMe 6.x entry + real skin."],
+            ["RESULT // PASSWORDLESS", "Logged in cleanly with Mojang UUID; no /login or /register needed."]
+          ],
+          log: `[12:01:08 INFO]: [BuboAuth] Alex_MC matched Mojang profile 853c80ef...\n[12:01:08 INFO]: [BuboAuth] Encryption handshake verified\n[12:01:08 INFO]: [BuboAuth] Forwarded official skin + skipped password prompt\n[12:01:08 INFO]: Alex_MC joined the game`
+        },
+        zh: {
+          steps: [
+            ["步骤 1 // 会话查询", "玩家 Alex_MC 发起连接，检测到为有效 Mojang 正版账号。"],
+            ["步骤 2 // 加密握手", "协议层 / 代理端发起正版密钥加密握手，完成实时真伪校验。"],
+            ["步骤 3 // 配置预建", "Paper 配置阶段自动预建 AuthMe 6.x 记录并转发正版皮肤材质。"],
+            ["结果 // 无损免密直进", "直接以正版 UUID 进入游戏，全程无需输入任何 /login 或 /register。"]
+          ],
+          log: `[12:01:08 INFO]: [BuboAuth] Alex_MC 通过 Mojang 会话校验 (853c80ef...)\n[12:01:08 INFO]: [BuboAuth] 已转发正版皮肤并跳过密码登录流程\n[12:01:08 INFO]: Alex_MC joined the game`
+        }
+      },
+      collision: {
+        en: {
+          steps: [
+            ["STEP 1 // COLLISION", "Offline client 'RareName' happens to match an unclaimed Mojang username."],
+            ["STEP 2 // FALLBACK", "Encryption check fails; secondAttemptCracked=true records fallback state.", true],
+            ["STEP 3 // RECONNECT", "Client reconnects with friendly prompt -> Mojang handshake skipped."],
+            ["RESULT // ADMITTED", "Offline player registers normally via AuthMe /register without losing access."]
+          ],
+          log: `[12:02:14 INFO]: [BuboAuth] RareName failed Mojang verification (offline client)\n[12:02:14 INFO]: [BuboAuth] secondAttemptCracked=true -> marked for password fallback\n[12:02:19 INFO]: RareName reconnected -> routed to AuthMe /register`
+        },
+        zh: {
+          steps: [
+            ["步骤 1 // 冷门撞名", "新离线玩家 RareName 恰好取了一个尚未入服过的冷门正版 ID。"],
+            ["步骤 2 // 智能标记", "首次握手未通过后，secondAttemptCracked=true 自动记为离线回退状态。", true],
+            ["步骤 3 // 重连直通", "玩家按中文提示重新连接，BuboAuth 直接放行进入密码通道。"],
+            ["结果 // 正常注册游玩", "顺利通过 AuthMe /register 注册保护账号，不会被永久踢出。"]
+          ],
+          log: `[12:02:14 INFO]: [BuboAuth] RareName 未通过正版验证，已记录离线重连标记\n[12:02:14 INFO]: [BuboAuth] 提示玩家重连以进入离线注册流程\n[12:02:19 INFO]: RareName 重连 -> 接入 AuthMe /register`
+        }
+      },
+      locked: {
+        en: {
+          steps: [
+            ["STEP 1 // LOOKUP", "Someone connects with Mojang name 'XiaoMing_2025'."],
+            ["STEP 2 // OWNERSHIP LOCK", "LoginMethodDecider finds an existing AuthMe password account without consent.", true],
+            ["STEP 3 // SAFE GUARD", "Auto-login stays blocked; original owner must log in with password first."],
+            ["RESULT // ZERO HIJACK", "Only running /buboauth premium inside the password session unlocks Mojang login."]
+          ],
+          log: `[12:03:02 WARN]: [BuboAuth] Existing password account found for XiaoMing_2025\n[12:03:02 INFO]: [BuboAuth] Ownership lock held: awaiting /buboauth premium consent\n[12:03:02 INFO]: [AuthMe] XiaoMing_2025 must authenticate via /login`
+        },
+        zh: {
+          steps: [
+            ["步骤 1 // 身份查询", "外部有人用已购买的正版号 XiaoMing_2025 尝试直连服务器。"],
+            ["步骤 2 // 归属强校验", "LoginMethodDecider 检测到服内已有密码老号但未开启正版绑定授权。", true],
+            ["步骤 3 // 拒绝免密顶号", "严禁直接自动登录，强制要求用原离线密码验证身份。"],
+            ["结果 // 账号绝对安全", "必须原玩家先用密码登录并执行 /buboauth premium 才可绑定正版。"]
+          ],
+          log: `[12:03:02 WARN]: [BuboAuth] 检测到 XiaoMing_2025 已有本地密码记录且未授权转正\n[12:03:02 INFO]: [BuboAuth] 归属锁定生效，保持 AuthMe 密码校验`
+        }
+      },
+      upgrade: {
+        en: {
+          steps: [
+            ["STEP 1 // CONSENT", "Offline veteran 'BuilderKai' buys Minecraft, runs /login, then /buboauth premium."],
+            ["STEP 2 // PRE-LOGIN HOOK", "On next join with Mojang client, LosslessMigrationListener fires before load."],
+            ["STEP 3 // ATOMIC COPY", "Migrates playerdata (.dat/.dat_old), advancements & stats; keeps .bak backups."],
+            ["RESULT // LOSSLESS", "Joins with Mojang UUID and keeps full inventory, EnderChest, XP, and stats."]
+          ],
+          log: `[12:04:11 INFO]: [BuboAuth] Player BuilderKai bound Mojang UUID 069a79f4...\n[12:04:11 INFO]: [BuboAuth Lossless] Migrated 4 file(s) across world (4 backup(s) created)\n[12:04:11 INFO]: BuilderKai joined with all saves intact`
+        },
+        zh: {
+          steps: [
+            ["步骤 1 // 授权绑定", "离线老玩家 BuilderKai 买了正版，密码登录后执行 /buboauth premium。"],
+            ["步骤 2 // 加载前拦截", "使用正版号重进时，在服务端读取 .dat 前触发 AsyncPlayerPreLoginEvent。"],
+            ["步骤 3 // 原子迁档", "将 playerdata（含 .dat_old）、advancements 与 stats 迁移至正版 UUID 并留存 .bak。"],
+            ["结果 // 零资产损失", "瞬间切换正版身份并完整保留全部背包、末影箱、经验与成就进度。"]
+          ],
+          log: `[12:04:11 INFO]: [BuboAuth] BuilderKai 已绑定正版 UUID 069a79f4...\n[12:04:11 INFO]: [BuboAuth Lossless] Migrated 4 file(s) across world (4 backup(s) created)\n[12:04:11 INFO]: 背包与存档无损延续完成`
+        }
+      }
+    };
+
+    const PLATFORMS = {
+      paper: {
+        install: `plugins/\n├── BuboAuth-1.5.0-bukkit.jar\n├── ProtocolLib.jar\n├── AuthMe-6.0.1-Paper.jar\n└── (Optional) SkinsRestorer / Floodgate`,
+        config: `# server.properties\nonline-mode=false\nenforce-secure-profile=false\n\n# plugins/BuboAuth/config.yml\nsecondAttemptCracked: true\nlossless:\n  migrate-playerdata: true\n  keep-backup: true`
+      },
+      folia: {
+        install: `plugins/\n├── BuboAuth-1.5.0-folia.jar\n├── ProtocolLib.jar (Folia build)\n└── AuthMe (Folia-compatible)\n\n# Requires Java 21+`,
+        config: `# server.properties\nonline-mode=false\nenforce-secure-profile=false\n\n# Console verify\n> buboauth doctor\n> buboauth status`
+      },
+      velocity: {
+        install: `proxy/plugins/\n└── BuboAuth-1.5.0-velocity.jar\n\nbackend/plugins/\n├── BuboAuth-1.5.0-bukkit.jar (or -folia.jar)\n└── AuthMe`,
+        config: `# Proxy: plugins/buboauth/proxyId.txt\n# Copy UUID -> backend/plugins/BuboAuth/allowed-proxies.txt\n\n# Enable Web Dashboard on Proxy only:\nweb:\n  enabled: true\n  port: 8080`
+      },
+      bungee: {
+        install: `proxy/plugins/\n└── BuboAuth-1.5.0-bungee.jar\n\nbackend/plugins/\n├── BuboAuth-1.5.0-bukkit.jar\n└── AuthMe`,
+        config: `# BungeeCord config.yml\nonline_mode: true  # controlled dynamically by BuboAuth\n\n# Copy proxyId.txt -> backend allowed-proxies.txt\n# Firewall backend game ports from public internet`
+      },
+      fabric: {
+        install: `proxy/plugins/\n└── BuboAuth-1.5.0-velocity.jar\n\nmods/ (Minecraft 26.2, Java 25+)\n├── BuboAuth-1.5.0-fabric-26.2.jar\n├── FabricProxy-Lite\n└── EasyAuth (>=3.4.0 <3.5.0)`,
+        config: `# config/fastloginplus-fabric.yml\nlanguage: zh   # or en\nallowed-proxy-ids: "<velocity-proxyId-uuid>"\ndebug: false`
+      }
+    };
+
+    let currentLang = "en";
+    let currentCase = "premium";
+    let currentPlat = "paper";
+
+    function renderSim() {
+      const data = CASES[currentCase][currentLang];
+      const stepsEl = document.getElementById("sim-steps");
+      stepsEl.innerHTML = data.steps.map(([title, desc, warn]) =>
+        `<div class="sim-step${warn ? ' warn' : ''}"><strong>${title}</strong>${desc}</div>`
+      ).join("");
+      document.getElementById("sim-term").textContent = data.log;
+    }
+
+    function renderPlat() {
+      const p = PLATFORMS[currentPlat];
+      document.getElementById("plat-install").textContent = p.install;
+      document.getElementById("plat-config").textContent = p.config;
+    }
+
+    function applyLang(lang) {
+      currentLang = lang;
+      const dict = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById("lang-toggle").textContent = lang === "en" ? "中文" : "English";
+      renderSim();
+    }
+
+    document.querySelectorAll("[data-case]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-case]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCase = btn.getAttribute("data-case");
+        renderSim();
+      });
+    });
+
+    document.querySelectorAll("[data-plat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-plat]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentPlat = btn.getAttribute("data-plat");
+        renderPlat();
+      });
+    });
+
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      applyLang(currentLang === "en" ? "zh" : "en");
+    });
+
+    applyLang("en");
+    renderPlat();
+  </script>
+</body>
+</html>

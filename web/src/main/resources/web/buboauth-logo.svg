@@ -1,24 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 64 64" role="img" aria-labelledby="logo-title logo-description">
-  <title id="logo-title">BuboAuth by BuboWare</title>
-  <desc id="logo-description">A geometric horned-owl shield emblem with amber eyes and keyhole motif on a midnight-slate tile.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">BuboAuth — Cute Eagle-Owl Mascot by BuboWare</title>
   <defs>
-    <linearGradient id="bubo-bg" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#1E293B"/>
       <stop offset="100%" stop-color="#0F172A"/>
     </linearGradient>
-    <linearGradient id="bubo-gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FBBF24"/>
-      <stop offset="100%" stop-color="#D97706"/>
+    <linearGradient id="owl-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8B5E3C"/>
+      <stop offset="100%" stop-color="#6B442A"/>
     </linearGradient>
+    <radialGradient id="eye-iris" cx="46%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#FDBA74"/>
+      <stop offset="42%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </radialGradient>
   </defs>
-  <path id="logo-tile" fill="url(#bubo-bg)" d="M22 0h20C58 0 64 6 64 22v20c0 16-6 22-22 22H22C6 64 0 58 0 42V22C0 6 6 0 22 0Z"/>
-  <!-- Horned owl brow & shield silhouette -->
-  <path fill="#334155" stroke="url(#bubo-gold)" stroke-width="2.5" stroke-linejoin="round" d="M13 13l11 7h16l11-7-3 18c0 12-7 19-16 23-9-4-16-11-16-23z"/>
-  <!-- Owl eyes -->
-  <circle cx="24" cy="28" r="5" fill="url(#bubo-gold)"/>
-  <circle cx="40" cy="28" r="5" fill="url(#bubo-gold)"/>
-  <circle cx="24" cy="28" r="2.1" fill="#0F172A"/>
-  <circle cx="40" cy="28" r="2.1" fill="#0F172A"/>
-  <!-- Beak / keyhole crest -->
-  <path fill="#F8FAFC" d="M32 31l4 6-2 10h-4l-2-10z"/>
+
+  <!-- Rounded Night Badge -->
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#bg-grad)"/>
+  <rect x="6.5" y="6.5" width="115" height="115" rx="27.5" fill="none" stroke="#F59E0B" stroke-opacity="0.28" stroke-width="2"/>
+
+  <!-- Cute Fluffy Wing Silhouettes -->
+  <ellipse cx="29" cy="83" rx="14" ry="22" transform="rotate(14 29 83)" fill="#583621"/>
+  <ellipse cx="99" cy="83" rx="14" ry="22" transform="rotate(-14 99 83)" fill="#583621"/>
+
+  <!-- Plump Owl Body & Head -->
+  <path d="M 27 72 C 27 42 40 27 64 27 C 88 27 101 42 101 72 C 101 97 86 109 64 109 C 42 109 27 97 27 72 Z" fill="url(#owl-body)"/>
+
+  <!-- Characteristic Eagle-Owl (Bubo bubo) Ear Tufts -->
+  <path d="M 41 37 C 32 23 23 19 18 22 C 23 29 27 38 32 45 Z" fill="#3D2415"/>
+  <path d="M 38 37 C 32 27 26 23 22 24 C 26 29 30 35 33 41 Z" fill="#5A3722"/>
+  <path d="M 87 37 C 96 23 105 19 110 22 C 105 29 101 38 96 45 Z" fill="#3D2415"/>
+  <path d="M 90 37 C 96 27 102 23 106 24 C 102 29 98 35 95 41 Z" fill="#5A3722"/>
+
+  <!-- Soft Cream Belly Patch -->
+  <path d="M 39 81 C 39 70 50 65 64 65 C 78 65 89 70 89 81 C 89 97 78 106 64 106 C 50 106 39 97 39 81 Z" fill="#F6E6CF"/>
+  <!-- Little Feather Flecks (Bubo chest markings) -->
+  <path d="M 52 82 Q 55 85 58 82" fill="none" stroke="#8C6244" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+  <path d="M 70 82 Q 73 85 76 82" fill="none" stroke="#8C6244" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+  <path d="M 61 91 Q 64 94 67 91" fill="none" stroke="#8C6244" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+  <path d="M 48 93 Q 51 96 54 93" fill="none" stroke="#8C6244" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+  <path d="M 74 93 Q 77 96 80 93" fill="none" stroke="#8C6244" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+
+  <!-- Cream Facial Disc Around Big Eyes -->
+  <path d="M 31 54 C 31 39 44 33 57 38 C 61 40 63 44 64 47 C 65 44 67 40 71 38 C 84 33 97 39 97 54 C 97 68 85 75 72 72 C 67 71 65 69 64 67 C 63 69 61 71 56 72 C 43 75 31 68 31 54 Z" fill="#FAF0E2"/>
+  <!-- Cute Brow Trim -->
+  <path d="M 33 43 C 42 35 53 36 64 46 C 75 36 86 35 95 43" fill="none" stroke="#3D2415" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- Rosy Cheek Blush -->
+  <ellipse cx="37" cy="64" rx="5.2" ry="3" fill="#FB923C" opacity="0.34"/>
+  <ellipse cx="91" cy="64" rx="5.2" ry="3" fill="#FB923C" opacity="0.34"/>
+
+  <!-- Big Luminous Amber Eyes -->
+  <circle cx="48" cy="54" r="12.2" fill="#291A12"/>
+  <circle cx="48" cy="54" r="10.8" fill="url(#eye-iris)"/>
+  <circle cx="48.5" cy="54.5" r="6.4" fill="#111827"/>
+  <circle cx="45" cy="50.5" r="2.9" fill="#FFFFFF"/>
+  <circle cx="52.2" cy="57.8" r="1.4" fill="#FFFFFF" opacity="0.9"/>
+
+  <circle cx="80" cy="54" r="12.2" fill="#291A12"/>
+  <circle cx="80" cy="54" r="10.8" fill="url(#eye-iris)"/>
+  <circle cx="79.5" cy="54.5" r="6.4" fill="#111827"/>
+  <circle cx="76" cy="50.5" r="2.9" fill="#FFFFFF"/>
+  <circle cx="83.2" cy="57.8" r="1.4" fill="#FFFFFF" opacity="0.9"/>
+
+  <!-- Cute Tiny Hooked Beak -->
+  <path d="M 59.5 58.5 C 59.5 56 68.5 56 68.5 58.5 C 68.5 62.5 65.5 67 64 68 C 62.5 67 59.5 62.5 59.5 58.5 Z" fill="#272220"/>
+  <ellipse cx="62.5" cy="58.5" rx="1.6" ry="0.9" fill="#57534E"/>
+
+  <!-- Tiny Golden Talons -->
+  <g fill="#F59E0B">
+    <ellipse cx="48" cy="107" rx="3.2" ry="4.5"/>
+    <ellipse cx="53.5" cy="107.5" rx="3.2" ry="4.5"/>
+    <ellipse cx="74.5" cy="107.5" rx="3.2" ry="4.5"/>
+    <ellipse cx="80" cy="107" rx="3.2" ry="4.5"/>
+  </g>
 </svg>
